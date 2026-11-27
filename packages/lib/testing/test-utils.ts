@@ -67,13 +67,14 @@ import OcrDriverTesseract from '../services/ocr/drivers/OcrDriverTesseract';
 import OcrService from '../services/ocr/OcrService';
 import { createWorker } from 'tesseract.js';
 import { reg } from '../registry';
-import { Store } from 'redux';
+import { Action, createStore, Store } from 'redux';
 import { dirname } from '@joplin/utils/path';
 import SyncTargetJoplinServerSAML from '../SyncTargetJoplinServerSAML';
 import { MarkupLanguage } from '@joplin/renderer';
 import SearchEngine from '../services/search/SearchEngine';
 import { getCACertificates } from 'node:tls';
 import setExtraRootCertificates from '../utils/tls/setExtraRootCertificates';
+import reducer, { defaultState, State } from '../reducer';
 
 // Each suite has its own separate data and temp directory so that multiple
 // suites can be run at the same time. suiteName is what is used to
@@ -734,6 +735,12 @@ function fileApi() {
 	return fileApis_[syncTargetId_];
 }
 
+export const createMockReduxStore = () => {
+	return createStore((state: State = defaultState, action: Action<string>) => {
+		return reducer(state, action);
+	});
+};
+
 function objectsEqual(o1: Record<string, unknown>, o2: Record<string, unknown>) {
 	if (Object.getOwnPropertyNames(o1).length !== Object.getOwnPropertyNames(o2).length) return false;
 	for (const n in o1) {
@@ -779,7 +786,7 @@ async function expectThrow(asyncFn: ()=> unknown | Promise<unknown>, errorCode: 
 	}
 }
 
-async function expectNotThrow(asyncFn: ()=> Promise<unknown>) {
+async function expectNotThrow(asyncFn: ()=> unknown|Promise<unknown>) {
 	let thrownError = null;
 	try {
 		await asyncFn();
@@ -792,6 +799,16 @@ async function expectNotThrow(asyncFn: ()=> Promise<unknown>) {
 		expect(thrownError.message).toBe('');
 	} else {
 		expect(true).toBe(true);
+	}
+}
+
+// For code paths that a test deliberately makes fail, so that the expected warnings or errors don't clutter the output
+async function withLogLevel<T>(level: LogLevel, callback: ()=> Promise<T>) {
+	const previousLevel = Logger.globalLogger.setLevel(level);
+	try {
+		return await callback();
+	} finally {
+		Logger.globalLogger.setLevel(previousLevel);
 	}
 }
 
@@ -1261,4 +1278,4 @@ export const withWarningSilenced = async <T> (
 	}
 };
 
-export { supportDir, createNoteAndResource, createTempFile, createTestShareData, simulateReadOnlyShareEnv, waitForFolderCount, afterAllCleanUp, exportDir, synchronizerStart, afterEachCleanUp, syncTargetName, setSyncTargetName, syncDir, createTempDir, isNetworkSyncTarget, kvStore, expectThrow, logger, expectNotThrow, resourceService, resourceFetcher, tempFilePath, allSyncTargetItemsEncrypted, msleep, setupDatabase, revisionService, setupDatabaseAndSynchronizer, db, synchronizer, fileApi, sleep, clearDatabase, switchClient, syncTargetId, objectsEqual, checkThrowAsync, checkThrow, encryptionService, loadEncryptionMasterKey, fileContentEqual, decryptionWorker, currentClientId, id, ids, sortedIds, at, createNTestNotes, createNTestFolders, createNTestTags, TestApp };
+export { supportDir, withLogLevel, createNoteAndResource, createTempFile, createTestShareData, simulateReadOnlyShareEnv, waitForFolderCount, afterAllCleanUp, exportDir, synchronizerStart, afterEachCleanUp, syncTargetName, setSyncTargetName, syncDir, createTempDir, isNetworkSyncTarget, kvStore, expectThrow, logger, expectNotThrow, resourceService, resourceFetcher, tempFilePath, allSyncTargetItemsEncrypted, msleep, setupDatabase, revisionService, setupDatabaseAndSynchronizer, db, synchronizer, fileApi, sleep, clearDatabase, switchClient, syncTargetId, objectsEqual, checkThrowAsync, checkThrow, encryptionService, loadEncryptionMasterKey, fileContentEqual, decryptionWorker, currentClientId, id, ids, sortedIds, at, createNTestNotes, createNTestFolders, createNTestTags, TestApp };
