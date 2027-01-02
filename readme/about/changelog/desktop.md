@@ -1,5 +1,14 @@
 # Joplin Desktop Changelog
 
+## [v3.7.28](https://github.com/laurent22/joplin/releases/tag/v3.7.28) - 2027-01-01T20:08:51Z
+
+- Improved: MCP: add related_notes tool ([#16948](https://github.com/laurent22/joplin/issues/16948)) ([#16788](https://github.com/laurent22/joplin/issues/16788) by [@Rygaa](https://github.com/Rygaa))
+- Improved: Only import linked files from the selected directory when importing a Markdown directory or Obsidian vault ([b702f23](https://github.com/laurent22/joplin/commit/b702f23))
+- Security: Do not allow notes to set the options of the table of contents plugin ([6aea433](https://github.com/laurent22/joplin/commit/6aea433))
+- Security: Do not import resources linked from outside the directory when importing a RAW directory ([9fe2dc0](https://github.com/laurent22/joplin/commit/9fe2dc0))
+- Security: Ignore links when extracting JEX archives, and skip imported items without an ID ([19b2302](https://github.com/laurent22/joplin/commit/19b2302))
+- Security: Ignore unknown resource elements when importing ENEX files ([98490b1](https://github.com/laurent22/joplin/commit/98490b1))
+
 ## [v3.7.27](https://github.com/laurent22/joplin/releases/tag/v3.7.27) - 2026-12-20T20:51:45Z
 
 - Fixed: E2EE: Fix "master key not loaded" errors for share keys after changing the E2EE password ([#17356](https://github.com/laurent22/joplin/issues/17356) by [@personalizedrefrigerator](https://github.com/personalizedrefrigerator))
